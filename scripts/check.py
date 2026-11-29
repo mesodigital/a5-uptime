@@ -8,6 +8,8 @@ Writes:
 import json
 import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+import re
 from datetime import datetime, timedelta, timezone
 
 URL = "https://wasap.sharemytext.my.id/"
@@ -19,18 +21,18 @@ STATUS_FILE = os.path.join(SITE_DIR, "status.json")
 RETENTION_DAYS = 100
 
 
-def probe():
+def probe(url, timeout):
     """Return (up, http_code, ms, error). GET, follow redirects, 20s timeout."""
     try:
         r = subprocess.run(
             ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code} %{time_total}",
-             "--max-time", "20", "-L", URL],
-            capture_output=True, text=True, timeout=30,
+             "--max-time", str(timeout), "-L", url],
+            capture_output=True, text=True, timeout=timeout + 10,
         )
         out = r.stdout.strip().split()
         code = int(out[0]) if out and out[0].isdigit() else 0
         ms = int(float(out[1]) * 1000) if len(out) > 1 else None
-        up = 200 <= code < 400
+        up = r.returncode == 0 and 200 <= code < 400
         err = None
         if r.returncode != 0:
             err = f"curl exit {r.returncode}"
@@ -41,10 +43,10 @@ def probe():
         return False, 0, None, str(e)
 
 
-def load_checks():
+def load_checks(path):
     checks = []
-    if os.path.exists(CHECKS_FILE):
-        with open(CHECKS_FILE, encoding="utf-8") as f:
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:
@@ -62,7 +64,7 @@ def pct(rows):
     return round(100.0 * sum(1 for r in rows if r["up"]) / len(rows), 2)
 
 
-def build_status(checks, now):
+def build_status(checks, now, service, interval):
     def window(days):
         since = (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
         return [c for c in checks if c["t"] >= since]
@@ -117,7 +119,7 @@ def build_status(checks, now):
 
     last = checks[-1] if checks else None
     return {
-        "service": {"name": "A5 — wasap.sharemytext.my.id", "url": URL, "interval_minutes": 10},
+        "service": {**service, "interval_minutes": interval},
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "current": {
             "status": "up" if last and last["up"] else "down" if last else "unknown",
@@ -137,27 +139,43 @@ def build_status(checks, now):
 
 
 def main():
-    now = datetime.now(timezone.utc)
-    up, code, ms, err = probe()
-    rec = {"t": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "up": up, "code": code, "ms": ms}
-    if err:
-        rec["err"] = err
-
+    with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+        config = json.load(f)
+    services = config["services"]
+    ids = [s["id"] for s in services]
+    if len(set(ids)) != len(ids) or any(not re.fullmatch(r"[a-zA-Z0-9_-]+", i) for i in ids):
+        raise ValueError("Invalid or duplicate service ID")
     os.makedirs(DATA_DIR, exist_ok=True)
     os.makedirs(SITE_DIR, exist_ok=True)
-    checks = load_checks()
-    checks.append(rec)
-    cutoff = (now - timedelta(days=RETENTION_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    checks = [c for c in checks if c["t"] >= cutoff]
-    with open(CHECKS_FILE, "w", encoding="utf-8") as f:
-        for c in checks:
-            f.write(json.dumps(c, separators=(",", ":")) + "\n")
 
-    status = build_status(checks, now)
+    def check(service):
+        path = os.path.join(DATA_DIR, service["id"] + ".jsonl")
+        # Preserve the legacy WhatsApp history on the first multi-service run.
+        source = CHECKS_FILE if service["id"] == "whatsapp" and not os.path.exists(path) else path
+        checks = load_checks(source)
+        up, code, ms, err = probe(service["url"], service.get("timeout", 20))
+        now = datetime.now(timezone.utc)
+        rec = {"t": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "up": up, "code": code, "ms": ms}
+        if err:
+            rec["err"] = err
+        checks.append(rec)
+        cutoff = (now - timedelta(days=config["retention_days"])).strftime("%Y-%m-%dT%H:%M:%SZ")
+        checks = sorted((c for c in checks if c["t"] >= cutoff), key=lambda c: c["t"])
+        with open(path, "w", encoding="utf-8") as f:
+            for c in checks:
+                f.write(json.dumps(c, separators=(",", ":")) + "\n")
+        return checks
+
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(services)))) as pool:
+        histories = list(pool.map(check, services))
+    now = datetime.now(timezone.utc)
+    status = {"generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "interval_minutes": config["interval_minutes"],
+              "services": [build_status(rows, now, service, config["interval_minutes"])
+                           for service, rows in zip(services, histories)]}
     with open(STATUS_FILE, "w", encoding="utf-8") as f:
-        json.dump(status, f, indent=2, ensure_ascii=False)
+        json.dump(status, f, separators=(",", ":"), ensure_ascii=False)
         f.write("\n")
-    print(json.dumps({"now": rec, "total_checks": len(checks)}))
 
 
 if __name__ == "__main__":
