@@ -1,1 +1,576 @@
-{"current":{"last_check":null,"last_code":null,"last_ms":null,"since":null,"status":"unknown"},"daily":[],"generated_at":"2026-11-29T16:00:00Z","incidents":[],"latency":{"avg_ms_24h":null},"recent":[],"service":{"interval_minutes":10,"name":"A5 — wasap.sharemytext.my.id","url":"https://wasap.sharemytext.my.id/"},"total_checks":0,"uptime":{"24h":null,"30d":null,"7d":null,"90d":null}}
+{
+  "service": {
+    "name": "A5 — wasap.sharemytext.my.id",
+    "url": "https://wasap.sharemytext.my.id/",
+    "interval_minutes": 10
+  },
+  "generated_at": "2026-11-29T16:38:14Z",
+  "current": {
+    "status": "up",
+    "since": "2026-11-29T16:38:14Z",
+    "last_check": "2026-11-29T16:38:14Z",
+    "last_code": 200,
+    "last_ms": 1537
+  },
+  "uptime": {
+    "24h": 100.0,
+    "7d": 100.0,
+    "30d": 100.0,
+    "90d": 100.0
+  },
+  "latency": {
+    "avg_ms_24h": 1537
+  },
+  "daily": [
+    {
+      "date": "2026-09-01",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-02",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-03",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-04",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-05",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-06",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-07",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-08",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-09",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-10",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-11",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-12",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-13",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-14",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-15",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-16",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-17",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-18",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-19",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-20",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-21",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-22",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-23",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-24",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-25",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-26",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-27",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-28",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-29",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-09-30",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-01",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-02",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-03",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-04",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-05",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-06",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-07",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-08",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-09",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-10",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-11",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-12",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-13",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-14",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-15",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-16",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-17",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-18",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-19",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-20",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-21",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-22",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-23",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-24",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-25",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-26",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-27",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-28",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-29",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-30",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-10-31",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-01",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-02",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-03",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-04",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-05",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-06",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-07",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-08",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-09",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-10",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-11",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-12",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-13",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-14",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-15",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-16",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-17",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-18",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-19",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-20",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-21",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-22",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-23",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-24",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-25",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-26",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-27",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-28",
+      "checks": 0,
+      "uptime": null,
+      "avg_ms": null
+    },
+    {
+      "date": "2026-11-29",
+      "checks": 1,
+      "uptime": 100.0,
+      "avg_ms": 1537
+    }
+  ],
+  "recent": [
+    {
+      "t": "2026-11-29T16:38:14Z",
+      "up": true,
+      "code": 200,
+      "ms": 1537
+    }
+  ],
+  "incidents": [],
+  "total_checks": 1
+}
