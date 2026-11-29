@@ -1,15 +1,23 @@
 # A5 Uptime Monitor
 
-Halaman status untuk server A5 — memantau `https://wasap.sharemytext.my.id/`
-tiap 10 menit, ala Uptime Kuma, tapi sepenuhnya statis dan gratis.
+A lightweight, free, static status page for the A5 server, inspired by Uptime Kuma.
 
-- **Halaman status:** https://uptime.samuderapas.ai.id
-- **Yang dipantau:** `https://wasap.sharemytext.my.id/` (GET, timeout 20 detik; UP = HTTP 2xx/3xx)
-- **Interval:** 10 menit (`cron: '*/10 * * * *'`)
-- **Cara kerja:** GitHub Actions (`.github/workflows/monitor.yml`) menjalankan
-  `scripts/check.py`, mencatat hasilnya ke `data/checks.jsonl` (riwayat 100 hari),
-  menghitung agregat ke `site/status.json`, lalu deploy `site/` ke GitHub Pages.
-  Halaman `site/index.html` membaca `status.json` dan menampilkan status saat ini,
-  uptime 24 jam / 7 / 30 / 90 hari, grafik 90 hari, latensi, dan daftar insiden.
-- **DNS:** `uptime.samuderapas.ai.id` CNAME ke `mesodigital.github.io` (Cloudflare, DNS-only)
-  + file `site/CNAME` sebagai custom domain GitHub Pages.
+- **Status page:** https://uptime.samuderapas.ai.id
+- **Monitored endpoint:** https://wasap.sharemytext.my.id/ (GET, 20-second timeout; HTTP 2xx/3xx is operational)
+- **Schedule:** every 10 minutes via GitHub Actions (actual execution may be delayed).
+- **Architecture:** `.github/workflows/monitor.yml` runs `scripts/check.py`, retains 100 days of checks in `data/checks.jsonl`, generates `site/status.json`, and deploys `site/` to GitHub Pages.
+- **DNS:** `uptime.samuderapas.ai.id` CNAME to `mesodigital.github.io` (Cloudflare DNS-only), with `site/CNAME` for the custom domain.
+
+## Uptime history
+
+| Range | Resolution | Bars |
+| --- | --- | ---: |
+| 1D | 10 minutes | 144 |
+| 7D (default) | 1 hour | 168 |
+| 14D | 1 day | 14 |
+| 1M | 1 day | 30 |
+| 3M | 1 day | 90 |
+
+Ranges are rolling windows ending at the latest generated timestamp. A day is 24 hours. Green indicates all observed checks succeeded, amber indicates mixed results, red indicates all observed checks failed, and grey indicates no observations. Uptime percentages are based on observed checks, not continuous monitoring. Hover, focus or tap a bar for details. The selected range persists during automatic refreshes. All displayed timestamps use UTC+7.
+
+The dashboard also shows current status, uptime summaries, latency and recent incidents.
