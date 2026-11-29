@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A5 Status — wasap.sharemytext.my.id</title>
+<title>A5 Status</title>
 <style>
 :root{--bg:#0d1117;--card:#161b22;--border:#2a3340;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--red:#f85149;--amber:#d29922;--grey:#30363d}
 *{box-sizing:border-box}
@@ -40,25 +40,18 @@ svg.chart{width:100%;height:90px;display:block}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
 @media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
 .historyHead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.historyHead h2{margin:0}.historyHead button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:5px;padding:6px 9px;cursor:pointer;font:inherit;font-size:12px}.historyHead button[aria-pressed=true]{background:var(--grey);color:var(--text);border-color:var(--border)}.bar{min-width:0;padding:0;border:0}.bar:focus-visible{outline:2px solid white;z-index:1}.bars{gap:1px}.historyLegend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:10px}.daylabels span:first-child{text-align:left}.daylabels span:last-child{text-align:right}#resolution{margin:8px 0 12px}
+.tiles{grid-template-columns:repeat(3,1fr)}.dot.partial{background:var(--amber)}.service summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none}.service summary::-webkit-details-marker{display:none}.service summary:after{content:'+';color:var(--muted)}.service[open] summary:after{content:'−'}.service .domain{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.service .state{margin-left:auto;font-size:12px;white-space:nowrap}.service .metrics{display:flex;gap:24px;margin:16px 0}.metrics strong{display:block;font-size:20px;margin-top:4px}.detail{font-size:13px;color:var(--muted);min-height:36px;margin:10px 0}.bar[aria-pressed=true]{outline:1px solid white;z-index:1}.bars{gap:clamp(0px,.15vw,1px)}.service .sub{margin:8px 0}.service .chart{margin-top:12px}.service h3{font-size:13px;margin:14px 0 0}.service .legend{display:block}.service .metrics small{color:var(--muted)}@media(max-width:420px){.tile{padding:10px}.tile .v{font-size:18px}.card{padding:12px}.historyHead button{padding:6px}.daylabels{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>A5 Server Status</h1>
-  <p class="sub">Monitoring <a href="https://wasap.sharemytext.my.id/" target="_blank" rel="noopener">wasap.sharemytext.my.id</a> · checked every 10 minutes by GitHub Actions · static site on GitHub Pages</p>
-  <div class="banner"><span class="dot" id="dot"></span><div><div class="big" id="statusText">Loading…</div><div class="small" id="statusSub"></div></div></div>
-  <div class="tiles">
-    <div class="tile"><div class="k">24h uptime</div><div class="v" id="u24">—</div></div>
-    <div class="tile"><div class="k">7d uptime</div><div class="v" id="u7">—</div></div>
-    <div class="tile"><div class="k">30d uptime</div><div class="v" id="u30">—</div></div>
-    <div class="tile"><div class="k">90d uptime</div><div class="v" id="u90">—</div></div>
-    <div class="tile"><div class="k">24h average latency</div><div class="v" id="lat">—</div></div>
-  </div>
-  <div class="card"><div class="historyHead"><h2>Uptime History</h2><div id="ranges" role="group" aria-label="History range"><button type="button" data-range="1D" aria-pressed="false">1D</button><button type="button" data-range="7D" aria-pressed="true">7D</button><button type="button" data-range="14D" aria-pressed="false">14D</button><button type="button" data-range="1M" aria-pressed="false">1M</button><button type="button" data-range="3M" aria-pressed="false">3M</button></div></div><p id="resolution" class="sub"></p><div class="bars" id="bars"></div><div class="daylabels" id="dayLabels"></div><div class="historyLegend"> <span>🟢 Operational</span><span>🟠 Partial downtime</span><span>🔴 Downtime</span><span>⚫ No data</span></div><div id="dayDetail" aria-live="polite">Select a bar for details.</div></div>
-  <div class="card"><h2>Latency — last 60 checks</h2><svg class="chart" id="chart" viewBox="0 0 600 90" preserveAspectRatio="none"></svg><div class="legend"><span id="chartNote"></span></div></div>
-  <div class="card"><h2>Incidents</h2><div id="incidents"><p style="color:var(--muted);font-size:14px">No incidents recorded.</p></div></div>
-  <p class="foot" id="foot"></p>
-</div>
+<h1>A5 Status</h1><p class="sub">Infrastructure monitoring · GitHub Actions &amp; Pages</p>
+<div class="banner"><span class="dot" id="dot"></span><div><div class="big" id="statusText">Loading…</div><div class="small" id="statusSub"></div></div></div>
+<div class="tiles"><div class="tile"><div class="k">Services</div><div class="v" id="total">—</div></div><div class="tile"><div class="k">Operational</div><div class="v" id="up">—</div></div><div class="tile"><div class="k">Down</div><div class="v" id="down">—</div></div></div>
+<div class="historyHead"><h2>Service Status</h2><div id="ranges" role="group" aria-label="History range"><button type="button" data-range="1D" aria-pressed="false">1D</button><button type="button" data-range="7D" aria-pressed="true">7D</button><button type="button" data-range="14D" aria-pressed="false">14D</button><button type="button" data-range="1M" aria-pressed="false">1M</button><button type="button" data-range="3M" aria-pressed="false">3M</button></div></div>
+<p class="sub" id="resolution"></p><div id="services"></div>
+<div class="historyLegend"><span>🟢 Operational</span><span>🟠 Partial downtime</span><span>🔴 Downtime</span><span>⚫ No data</span></div>
+<div class="card" style="margin-top:16px"><h2>Recent Incidents</h2><div id="incidents"></div></div><p class="foot" id="foot"></p></div>
 <script>
 const fmtDT = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmtD = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short'});
@@ -68,80 +61,81 @@ function pct(v){return v==null?'—':v.toFixed(2)+'%';}
 function colorFor(u){if(u==null)return 'var(--grey)';if(u===100)return 'var(--green)';if(u>0)return 'var(--amber)';return 'var(--red)';}
 const ranges={'1D':[144,10,'10-minute intervals'],'7D':[168,60,'Hourly intervals'],'14D':[14,1440,'Daily intervals'],'1M':[30,1440,'Daily intervals'],'3M':[90,1440,'Daily intervals']};
 let selected='7D',latest=null;
-document.querySelectorAll('#ranges button').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.range;renderHistory();}));
-function renderHistory(){
-  document.querySelectorAll('#ranges button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===selected)));
-  if(!latest)return;
-  const [count,minutes,label]=ranges[selected],step=minutes*60000;
-  const end=Date.parse(latest.generated_at),start=end-count*step;
-  if(!Number.isFinite(end))return;
+const cards=new Map(),picked=new Map();
+const byId=id=>document.getElementById(id);
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+document.querySelectorAll('#ranges button').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.range;picked.clear();render();}));
+function createCard(id){
+ const card=node('details','card service');card.open=true;
+ card.innerHTML='<summary><span class="dot"></span><div><strong class="name"></strong><div class="domain"></div></div><span class="state"></span></summary><p class="sub checked"></p><div class="metrics"><div><small class="uptimeLabel"></small><strong class="uptime"></strong></div><div><small>Response time</small><strong class="response"></strong></div></div><div class="bars"></div><div class="daylabels"></div><div class="detail" aria-live="polite"></div><h3>Latency — last 60 checks</h3><svg class="chart" viewBox="0 0 600 90" preserveAspectRatio="none"></svg><div class="legend"></div>';
+ cards.set(id,card);byId('services').append(card);return card;
+}
+function render(){
+ if(!latest)return;
+ document.querySelectorAll('#ranges button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===selected)));
+ const services=latest.services||[{...latest,service:{...latest.service,id:'whatsapp',name:'WhatsApp Gateway'}}];
+ const up=services.filter(s=>s.current?.status==='up').length,down=services.filter(s=>s.current?.status==='down').length,total=services.length;
+ byId('total').textContent=total;byId('up').textContent=up;byId('down').textContent=down;
+ byId('dot').className='dot '+(total&&up===total?'up':total&&down===total?'down':down?'partial':'');
+ byId('statusText').textContent=total&&up===total?'All Systems Operational':total&&down===total?'Major System Outage':down?'Partial System Outage':'Awaiting Monitoring Data';
+ byId('statusSub').textContent=up+' of '+total+' services operational · '+down+' down · '+(total-up-down)+' unknown';
+ const [count,minutes,label]=ranges[selected],step=minutes*60000,end=Date.parse(latest.generated_at),start=end-count*step;
+ if(!Number.isFinite(end))return;
+ byId('resolution').textContent=label+' · '+count+' bars · UTC+7';
+ const active=new Set();
+ for(const svc of services){
+  const id=svc.service.id;active.add(id);
+  const card=cards.get(id)||createCard(id),q=sel=>card.querySelector(sel),cur=svc.current||{};
+  q('.name').textContent=svc.service.name;q('.domain').textContent=svc.service.url;
+  const state=cur.status==='up'?'Operational':cur.status==='down'?'Down':'Unknown';
+  q('.dot').className='dot '+(cur.status==='up'?'up':cur.status==='down'?'down':'');
+  q('.state').textContent=state;q('.state').style.color=cur.status==='up'?'var(--green)':cur.status==='down'?'var(--red)':'var(--muted)';
+  q('.checked').textContent=cur.last_check?'Last checked '+fmtDT.format(new Date(cur.last_check))+' UTC+7'+(cur.last_code!=null?' · HTTP '+cur.last_code:''):'No checks yet';
+  q('.response').textContent=cur.last_ms!=null?cur.last_ms+' ms':'—';
   const buckets=Array.from({length:count},()=>({checks:0,up:0,ms:0,latCount:0}));
-  for(const r of latest.history||[]){
-    const t=Date.parse(r.t);if(!Number.isFinite(t)||t<start||t>end)continue;
-    const b=buckets[Math.min(count-1,Math.floor((t-start)/step))];b.checks++;if(r.up){b.up++;if(r.ms!=null){b.ms+=r.ms;b.latCount++;}}
+  let checks=0,success=0;
+  for(const r of svc.history||[]){
+   const t=Date.parse(r.t);if(!Number.isFinite(t)||t<start||t>end)continue;
+   const b=buckets[Math.min(count-1,Math.floor((t-start)/step))];b.checks++;checks++;
+   if(r.up){b.up++;success++;if(r.ms!=null){b.ms+=r.ms;b.latCount++;}}
   }
-  const bars=document.getElementById('bars'),dl=document.getElementById('dayLabels'),detail=document.getElementById('dayDetail');
-  bars.replaceChildren();dl.replaceChildren();
-  document.getElementById('resolution').textContent=label+' · '+count+' bars · UTC+7';
-  detail.textContent=latest.history?'Select a bar for details.':'Historical data will appear after the next monitoring run.';
+  q('.uptimeLabel').textContent='Uptime · '+selected;q('.uptime').textContent=pct(checks?100*success/checks:null);
+  const bars=q('.bars'),dl=q('.daylabels'),detail=q('.detail');bars.replaceChildren();dl.replaceChildren();
+  detail.textContent='Select a bar for details.';
+  const saved=picked.get(id);let restored=false;
   buckets.forEach((b,i)=>{
-    const u=b.checks?100*b.up/b.checks:null,el=document.createElement('button');el.type='button';el.className='bar';
-    el.style.height=(u==null?12:Math.max(12,u/100*56))+'px';el.style.background=colorFor(u);
-    const time=fmtH.format(new Date(start+i*step))+' – '+fmtH.format(new Date(start+(i+1)*step))+' UTC+7';
-    el.title=time+(u==null?' · No data':' · Uptime '+u.toFixed(2)+'% · '+b.up+'/'+b.checks+' successful checks · '+(b.checks-b.up)+' failed'+(b.latCount?' · Avg. latency '+Math.round(b.ms/b.latCount)+' ms':''));
-    el.setAttribute('aria-label',el.title);
-    const show=()=>{detail.textContent=el.title;};el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);bars.appendChild(el);
+   const u=b.checks?100*b.up/b.checks:null,el=node('button','bar');el.type='button';
+   el.style.height=(u==null?12:Math.max(12,u/100*56))+'px';el.style.background=colorFor(u);
+   const from=start+i*step,to=from+step;
+   el.title=fmtH.format(new Date(from))+' – '+fmtH.format(new Date(to))+' UTC+7'+(u==null?' · No data':' · Uptime '+u.toFixed(2)+'% · '+b.up+'/'+b.checks+' successful checks · '+(b.checks-b.up)+' failed'+(b.latCount?' · Avg. latency '+Math.round(b.ms/b.latCount)+' ms':''));
+   el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed','false');
+   const show=()=>{detail.textContent=el.title;};
+   const choose=()=>{picked.set(id,from+step/2);bars.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===el)));show();};
+   el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',choose);
+   if(saved!=null&&saved>=from&&saved<to){el.setAttribute('aria-pressed','true');show();restored=true;}
+   bars.append(el);
   });
-  for(let i=0;i<=4;i++){const s=document.createElement('span');s.textContent=(selected==='1D'?fmtH:fmtD).format(new Date(start+(end-start)*i/4));dl.appendChild(s);}
+  if(!restored&&saved!=null)picked.delete(id);
+  for(let i=0;i<=4;i++)dl.append(node('span','',(selected==='1D'?fmtH:fmtD).format(new Date(start+(end-start)*i/4))));
+  const svg=q('.chart'),recent=svc.recent||[],ups=recent.filter(r=>r.up&&r.ms!=null),max=Math.max(100,...ups.map(r=>r.ms));svg.replaceChildren();
+  const X=i=>6+i*588/Math.max(1,recent.length-1),Y=ms=>84-ms/max*78;
+  const shape=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));svg.append(e);};
+  let path='',prev=false;
+  recent.forEach((r,i)=>{if(r.up&&r.ms!=null){path+=(prev?' L':' M')+X(i)+' '+Y(r.ms);prev=true;shape('circle',{cx:X(i),cy:Y(r.ms),r:1.5,fill:'#58a6ff'});}else{prev=false;if(!r.up)shape('circle',{cx:X(i),cy:84,r:3,fill:'#f85149'});}});
+  shape('path',{d:path,fill:'none',stroke:'#58a6ff','stroke-width':1.5});
+  q('.legend').textContent=ups.length?'Red dots = failed checks · max '+max+' ms':'No successful latency data yet.';
+ }
+ for(const [id,card] of cards)if(!active.has(id)){card.remove();cards.delete(id);picked.delete(id);}
+ const incidents=services.flatMap(s=>(s.incidents||[]).map(i=>({...i,name:s.service.name}))).sort((a,b)=>b.start.localeCompare(a.start));
+ const box=byId('incidents');box.replaceChildren(node('p','sub',incidents.some(i=>!i.end)?'Active incidents reported.':'No active incidents.'));
+ for(const inc of incidents.slice(0,20)){
+  const row=node('div','inc');row.append(node('span','badge '+(inc.end?'down':'ongoing'),inc.end?'RESOLVED':'ONGOING'),node('strong','',' '+inc.name),node('div','d',fmtDT.format(new Date(inc.start))+' UTC+7 → '+(inc.end?fmtDT.format(new Date(inc.end))+' UTC+7':'now')),node('div','d','Duration '+dur(inc.duration_s*1000)+(inc.last_code?' · last HTTP '+inc.last_code:'')));box.append(row);
+ }
+ byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · GitHub Actions + Pages';
 }
 async function load(){
-  let d;
-  try{const r=await fetch('status.json?x='+Date.now());if(!r.ok)throw 0;d=await r.json();}
-  catch(e){document.getElementById('statusText').textContent='Waiting for monitoring data…';document.getElementById('statusSub').textContent='Monitoring data is not available yet. Please try again later.';return;}
-  const cur=d.current||{};
-  const dot=document.getElementById('dot'),st=document.getElementById('statusText'),sub=document.getElementById('statusSub');
-  if(cur.status==='up'){dot.className='dot up';st.textContent='● Operational';}
-  else if(cur.status==='down'){dot.className='dot down';st.textContent='● Down';}
-  else{dot.className='dot';st.textContent='Waiting for monitoring data…';}
-  let subTxt='';
-  if(cur.last_check)subTxt+='Last checked '+fmtDT.format(new Date(cur.last_check))+' UTC+7';
-  if(cur.last_code!=null)subTxt+=' · HTTP '+cur.last_code;
-  if(cur.last_ms!=null)subTxt+=' · '+cur.last_ms+' ms';
-  if(cur.since&&cur.status!=='unknown')subTxt+=' · status since '+fmtDT.format(new Date(cur.since))+' UTC+7';
-  sub.textContent=subTxt;
-  document.getElementById('u24').textContent=pct(d.uptime&&d.uptime['24h']);
-  document.getElementById('u7').textContent=pct(d.uptime&&d.uptime['7d']);
-  document.getElementById('u30').textContent=pct(d.uptime&&d.uptime['30d']);
-  document.getElementById('u90').textContent=pct(d.uptime&&d.uptime['90d']);
-  document.getElementById('lat').textContent=d.latency&&d.latency.avg_ms_24h!=null?d.latency.avg_ms_24h+' ms':'—';
-  latest=d; renderHistory();
-  const svg=document.getElementById('chart');svg.innerHTML='';
-  const recent=d.recent||[];
-  const ups=recent.filter(r=>r.up&&r.ms!=null);
-  const max=Math.max.apply(null,ups.map(r=>r.ms).concat([100]));
-  const W=600,H=90,pad=6;
-  function X(i){return pad+i*(W-2*pad)/Math.max(1,recent.length-1);}
-  function Y(ms){return H-pad-(ms/max)*(H-2*pad);}
-  let pts='';
-  recent.forEach((r,i)=>{if(r.up&&r.ms!=null)pts+=X(i).toFixed(1)+','+Y(r.ms).toFixed(1)+' ';});
-  const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
-  pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke','#3fb950');pl.setAttribute('stroke-width','1.5');
-  svg.appendChild(pl);
-  recent.forEach((r,i)=>{if(!r.up){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',X(i));c.setAttribute('cy',H-pad);c.setAttribute('r','3');c.setAttribute('fill','#f85149');svg.appendChild(c);}});
-  document.getElementById('chartNote').textContent=ups.length?('Red dots = failed checks · max '+max+' ms'):'No latency data yet.';
-  const box=document.getElementById('incidents');
-  if(d.incidents&&d.incidents.length){
-    box.innerHTML='';
-    d.incidents.forEach(inc=>{
-      const div=document.createElement('div');div.className='inc';
-      const start=new Date(inc.start),end=inc.end?new Date(inc.end):null;
-      div.innerHTML='<span class="badge '+(end?'down':'ongoing')+'">'+(end?'DOWN':'ONGOING')+'</span> <b>'+fmtDT.format(start)+' UTC+7</b> → '+(end?fmtDT.format(end)+' UTC+7':'now')+'<div class="d">Duration '+dur(inc.duration_s*1000)+(inc.last_code?' · last HTTP '+inc.last_code:'')+'</div>';
-      box.appendChild(div);
-    });
-  }
-  document.getElementById('foot').textContent='Data updated '+fmtDT.format(new Date(d.generated_at))+' UTC+7 · Total '+d.total_checks+' checks · 10-minute interval · GitHub Actions + Pages';
+ try{const r=await fetch('status.json?x='+Date.now());if(!r.ok)throw Error('Fetch failed');latest=await r.json();render();}
+ catch(e){byId('statusSub').textContent='Unable to refresh monitoring data. Please try again later.';if(!latest)byId('statusText').textContent='Waiting for monitoring data…';}
 }
 load();setInterval(load,60000);
-</script>
-</body>
-</html>
+</script></body></html>
