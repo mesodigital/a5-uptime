@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,65 +39,82 @@ svg.chart{width:100%;height:90px;display:block}
 .badge.ongoing{background:rgba(210,153,34,.15);color:var(--amber)}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
 @media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.historyHead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.historyHead h2{margin:0}.historyHead button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:5px;padding:6px 9px;cursor:pointer;font:inherit;font-size:12px}.historyHead button[aria-pressed=true]{background:var(--grey);color:var(--text);border-color:var(--border)}.bar{min-width:0;padding:0;border:0}.bar:focus-visible{outline:2px solid white;z-index:1}.bars{gap:1px}.historyLegend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:10px}.daylabels span:first-child{text-align:left}.daylabels span:last-child{text-align:right}#resolution{margin:8px 0 12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>A5 Server Status</h1>
-  <p class="sub">Memantau <a href="https://wasap.sharemytext.my.id/" target="_blank" rel="noopener">wasap.sharemytext.my.id</a> · dicek tiap 10 menit oleh GitHub Actions · halaman statis di GitHub Pages</p>
-  <div class="banner"><span class="dot" id="dot"></span><div><div class="big" id="statusText">Memuat…</div><div class="small" id="statusSub"></div></div></div>
+  <p class="sub">Monitoring <a href="https://wasap.sharemytext.my.id/" target="_blank" rel="noopener">wasap.sharemytext.my.id</a> · checked every 10 minutes by GitHub Actions · static site on GitHub Pages</p>
+  <div class="banner"><span class="dot" id="dot"></span><div><div class="big" id="statusText">Loading…</div><div class="small" id="statusSub"></div></div></div>
   <div class="tiles">
-    <div class="tile"><div class="k">Uptime 24 jam</div><div class="v" id="u24">—</div></div>
-    <div class="tile"><div class="k">Uptime 7 hari</div><div class="v" id="u7">—</div></div>
-    <div class="tile"><div class="k">Uptime 30 hari</div><div class="v" id="u30">—</div></div>
-    <div class="tile"><div class="k">Uptime 90 hari</div><div class="v" id="u90">—</div></div>
-    <div class="tile"><div class="k">Latensi rata-rata 24 jam</div><div class="v" id="lat">—</div></div>
+    <div class="tile"><div class="k">24h uptime</div><div class="v" id="u24">—</div></div>
+    <div class="tile"><div class="k">7d uptime</div><div class="v" id="u7">—</div></div>
+    <div class="tile"><div class="k">30d uptime</div><div class="v" id="u30">—</div></div>
+    <div class="tile"><div class="k">90d uptime</div><div class="v" id="u90">—</div></div>
+    <div class="tile"><div class="k">24h average latency</div><div class="v" id="lat">—</div></div>
   </div>
-  <div class="card"><h2>14 hari terakhir — per jam</h2><div class="bars" id="bars"></div><div class="daylabels" id="dayLabels"></div><div id="dayDetail">Arahkan kursor ke batang untuk detail per jam.</div></div>
-  <div class="card"><h2>Latensi — 60 pengecekan terakhir</h2><svg class="chart" id="chart" viewBox="0 0 600 90" preserveAspectRatio="none"></svg><div class="legend"><span id="chartNote"></span></div></div>
-  <div class="card"><h2>Insiden</h2><div id="incidents"><p style="color:var(--muted);font-size:14px">Belum ada insiden tercatat.</p></div></div>
+  <div class="card"><div class="historyHead"><h2>Uptime History</h2><div id="ranges" role="group" aria-label="History range"><button type="button" data-range="1D" aria-pressed="false">1D</button><button type="button" data-range="7D" aria-pressed="true">7D</button><button type="button" data-range="14D" aria-pressed="false">14D</button><button type="button" data-range="1M" aria-pressed="false">1M</button><button type="button" data-range="3M" aria-pressed="false">3M</button></div></div><p id="resolution" class="sub"></p><div class="bars" id="bars"></div><div class="daylabels" id="dayLabels"></div><div class="historyLegend"> <span>🟢 Operational</span><span>🟠 Partial downtime</span><span>🔴 Downtime</span><span>⚫ No data</span></div><div id="dayDetail" aria-live="polite">Select a bar for details.</div></div>
+  <div class="card"><h2>Latency — last 60 checks</h2><svg class="chart" id="chart" viewBox="0 0 600 90" preserveAspectRatio="none"></svg><div class="legend"><span id="chartNote"></span></div></div>
+  <div class="card"><h2>Incidents</h2><div id="incidents"><p style="color:var(--muted);font-size:14px">No incidents recorded.</p></div></div>
   <p class="foot" id="foot"></p>
 </div>
 <script>
-const fmtDT = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const fmtD = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short'});
-const fmtH = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-function dur(ms){const s=Math.round(ms/1000);if(s<60)return s+' dtk';const m=Math.floor(s/60);if(m<60)return m+' mnt';const h=Math.floor(m/60);return h+' jam '+(m%60)+' mnt';}
+const fmtDT = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtD = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short'});
+const fmtH = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+function dur(ms){const s=Math.round(ms/1000);if(s<60)return s+' sec';const m=Math.floor(s/60);if(m<60)return m+' min';const h=Math.floor(m/60);return h+' hr '+(m%60)+' min';}
 function pct(v){return v==null?'—':v.toFixed(2)+'%';}
-function colorFor(u){if(u==null)return 'var(--grey)';if(u>=99.5)return 'var(--green)';if(u>=95)return 'var(--amber)';return 'var(--red)';}
+function colorFor(u){if(u==null)return 'var(--grey)';if(u===100)return 'var(--green)';if(u>0)return 'var(--amber)';return 'var(--red)';}
+const ranges={'1D':[144,10,'10-minute intervals'],'7D':[168,60,'Hourly intervals'],'14D':[14,1440,'Daily intervals'],'1M':[30,1440,'Daily intervals'],'3M':[90,1440,'Daily intervals']};
+let selected='7D',latest=null;
+document.querySelectorAll('#ranges button').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.range;renderHistory();}));
+function renderHistory(){
+  document.querySelectorAll('#ranges button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===selected)));
+  if(!latest)return;
+  const [count,minutes,label]=ranges[selected],step=minutes*60000;
+  const end=Date.parse(latest.generated_at),start=end-count*step;
+  if(!Number.isFinite(end))return;
+  const buckets=Array.from({length:count},()=>({checks:0,up:0,ms:0,latCount:0}));
+  for(const r of latest.history||[]){
+    const t=Date.parse(r.t);if(!Number.isFinite(t)||t<start||t>end)continue;
+    const b=buckets[Math.min(count-1,Math.floor((t-start)/step))];b.checks++;if(r.up){b.up++;if(r.ms!=null){b.ms+=r.ms;b.latCount++;}}
+  }
+  const bars=document.getElementById('bars'),dl=document.getElementById('dayLabels'),detail=document.getElementById('dayDetail');
+  bars.replaceChildren();dl.replaceChildren();
+  document.getElementById('resolution').textContent=label+' · '+count+' bars · UTC+7';
+  detail.textContent=latest.history?'Select a bar for details.':'Historical data will appear after the next monitoring run.';
+  buckets.forEach((b,i)=>{
+    const u=b.checks?100*b.up/b.checks:null,el=document.createElement('button');el.type='button';el.className='bar';
+    el.style.height=(u==null?12:Math.max(12,u/100*56))+'px';el.style.background=colorFor(u);
+    const time=fmtH.format(new Date(start+i*step))+' – '+fmtH.format(new Date(start+(i+1)*step))+' UTC+7';
+    el.title=time+(u==null?' · No data':' · Uptime '+u.toFixed(2)+'% · '+b.up+'/'+b.checks+' successful checks · '+(b.checks-b.up)+' failed'+(b.latCount?' · Avg. latency '+Math.round(b.ms/b.latCount)+' ms':''));
+    el.setAttribute('aria-label',el.title);
+    const show=()=>{detail.textContent=el.title;};el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);bars.appendChild(el);
+  });
+  for(let i=0;i<=4;i++){const s=document.createElement('span');s.textContent=(selected==='1D'?fmtH:fmtD).format(new Date(start+(end-start)*i/4));dl.appendChild(s);}
+}
 async function load(){
   let d;
   try{const r=await fetch('status.json?x='+Date.now());if(!r.ok)throw 0;d=await r.json();}
-  catch(e){document.getElementById('statusText').textContent='Menunggu data pertama…';document.getElementById('statusSub').textContent='Workflow GitHub Actions sedang berjalan pertama kali (maks. ~10 menit).';return;}
+  catch(e){document.getElementById('statusText').textContent='Waiting for monitoring data…';document.getElementById('statusSub').textContent='Monitoring data is not available yet. Please try again later.';return;}
   const cur=d.current||{};
   const dot=document.getElementById('dot'),st=document.getElementById('statusText'),sub=document.getElementById('statusSub');
   if(cur.status==='up'){dot.className='dot up';st.textContent='● Operational';}
   else if(cur.status==='down'){dot.className='dot down';st.textContent='● Down';}
-  else{dot.className='dot';st.textContent='Menunggu data pertama…';}
+  else{dot.className='dot';st.textContent='Waiting for monitoring data…';}
   let subTxt='';
-  if(cur.last_check)subTxt+='Terakhir dicek '+fmtDT.format(new Date(cur.last_check))+' WIB';
+  if(cur.last_check)subTxt+='Last checked '+fmtDT.format(new Date(cur.last_check))+' UTC+7';
   if(cur.last_code!=null)subTxt+=' · HTTP '+cur.last_code;
   if(cur.last_ms!=null)subTxt+=' · '+cur.last_ms+' ms';
-  if(cur.since&&cur.status!=='unknown')subTxt+=' · status ini sejak '+fmtDT.format(new Date(cur.since))+' WIB';
+  if(cur.since&&cur.status!=='unknown')subTxt+=' · status since '+fmtDT.format(new Date(cur.since))+' UTC+7';
   sub.textContent=subTxt;
   document.getElementById('u24').textContent=pct(d.uptime&&d.uptime['24h']);
   document.getElementById('u7').textContent=pct(d.uptime&&d.uptime['7d']);
   document.getElementById('u30').textContent=pct(d.uptime&&d.uptime['30d']);
   document.getElementById('u90').textContent=pct(d.uptime&&d.uptime['90d']);
   document.getElementById('lat').textContent=d.latency&&d.latency.avg_ms_24h!=null?d.latency.avg_ms_24h+' ms':'—';
-  const bars=document.getElementById('bars');bars.innerHTML='';
-  (d.hourly||[]).forEach(h=>{
-    const b=document.createElement('div');b.className='bar';
-    b.style.height=(h.uptime==null?12:Math.max(12,h.uptime/100*56))+'px';
-    b.style.background=colorFor(h.uptime);
-    const label=fmtH.format(new Date(h.hour));
-    b.title=h.uptime==null?label+' WIB — belum ada data · 0 cek':label+' WIB — uptime '+h.uptime.toFixed(2)+'% · '+h.up+'/'+h.checks+' cek'+(h.avg_ms!=null?' · rata-rata '+h.avg_ms+' ms':'');
-    b.onmouseenter=()=>{document.getElementById('dayDetail').textContent=b.title;};
-    bars.appendChild(b);
-  });
-  const dl=document.getElementById('dayLabels');dl.innerHTML='';
-  const seen={};
-  (d.hourly||[]).forEach(h=>{const key=h.hour.slice(0,10);if(!seen[key]){seen[key]=1;const s=document.createElement('span');s.textContent=fmtD.format(new Date(h.hour));dl.appendChild(s);}});
+  latest=d; renderHistory();
   const svg=document.getElementById('chart');svg.innerHTML='';
   const recent=d.recent||[];
   const ups=recent.filter(r=>r.up&&r.ms!=null);
@@ -111,18 +128,18 @@ async function load(){
   pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke','#3fb950');pl.setAttribute('stroke-width','1.5');
   svg.appendChild(pl);
   recent.forEach((r,i)=>{if(!r.up){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',X(i));c.setAttribute('cy',H-pad);c.setAttribute('r','3');c.setAttribute('fill','#f85149');svg.appendChild(c);}});
-  document.getElementById('chartNote').textContent=ups.length?('Titik merah = pengecekan gagal · maks '+max+' ms'):'Belum ada data latensi.';
+  document.getElementById('chartNote').textContent=ups.length?('Red dots = failed checks · max '+max+' ms'):'No latency data yet.';
   const box=document.getElementById('incidents');
   if(d.incidents&&d.incidents.length){
     box.innerHTML='';
     d.incidents.forEach(inc=>{
       const div=document.createElement('div');div.className='inc';
       const start=new Date(inc.start),end=inc.end?new Date(inc.end):null;
-      div.innerHTML='<span class="badge '+(end?'down':'ongoing')+'">'+(end?'DOWN':'BERLANGSUNG')+'</span> <b>'+fmtDT.format(start)+' WIB</b> → '+(end?fmtDT.format(end)+' WIB':'sekarang')+'<div class="d">Durasi '+dur(inc.duration_s*1000)+(inc.last_code?' · HTTP terakhir '+inc.last_code:'')+'</div>';
+      div.innerHTML='<span class="badge '+(end?'down':'ongoing')+'">'+(end?'DOWN':'ONGOING')+'</span> <b>'+fmtDT.format(start)+' UTC+7</b> → '+(end?fmtDT.format(end)+' UTC+7':'now')+'<div class="d">Duration '+dur(inc.duration_s*1000)+(inc.last_code?' · last HTTP '+inc.last_code:'')+'</div>';
       box.appendChild(div);
     });
   }
-  document.getElementById('foot').textContent='Data diperbarui '+fmtDT.format(new Date(d.generated_at))+' WIB · Total '+d.total_checks+' pengecekan · Interval 10 menit · GitHub Actions + Pages';
+  document.getElementById('foot').textContent='Data updated '+fmtDT.format(new Date(d.generated_at))+' UTC+7 · Total '+d.total_checks+' checks · 10-minute interval · GitHub Actions + Pages';
 }
 load();setInterval(load,60000);
 </script>

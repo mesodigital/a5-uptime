@@ -110,8 +110,8 @@ def build_status(checks, now):
     if cur is not None:
         incidents.append(cur)
     for inc in incidents:
-        end = datetime.strptime(inc["end"], "%Y-%m-%dT%H:%M:%SZ") if inc["end"] else now
-        start = datetime.strptime(inc["start"], "%Y-%m-%dT%H:%M:%SZ")
+        end = datetime.strptime(inc["end"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) if inc["end"] else now
+        start = datetime.strptime(inc["start"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         inc["duration_s"] = int((end - start).total_seconds())
     incidents = incidents[-20:][::-1]
 
@@ -120,7 +120,7 @@ def build_status(checks, now):
         "service": {"name": "A5 — wasap.sharemytext.my.id", "url": URL, "interval_minutes": 10},
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "current": {
-            "status": "up" if last and last["up"] else "down",
+            "status": "up" if last and last["up"] else "down" if last else "unknown",
             "since": since,
             "last_check": last["t"] if last else None,
             "last_code": last["code"] if last else None,
@@ -129,6 +129,7 @@ def build_status(checks, now):
         "uptime": {"24h": pct(window(1)), "7d": pct(window(7)), "30d": pct(window(30)), "90d": pct(window(90))},
         "latency": {"avg_ms_24h": avg_ms},
         "hourly": hourly,
+        "history": [{"t": c["t"], "up": c["up"], "ms": c.get("ms")} for c in window(90)],
         "recent": checks[-60:],
         "incidents": incidents,
         "total_checks": len(checks),
