@@ -79,17 +79,20 @@ def build_status(checks, now):
     lat = [c["ms"] for c in last24 if c["up"] and c.get("ms") is not None]
     avg_ms = round(sum(lat) / len(lat)) if lat else None
 
-    # daily bars, last 90 days
-    daily = []
-    for i in range(89, -1, -1):
-        day = (now - timedelta(days=i)).date().isoformat()
-        rows = [c for c in checks if c["t"].startswith(day)]
-        dms = [c["ms"] for c in rows if c["up"] and c.get("ms") is not None]
-        daily.append({
-            "date": day,
+    # hourly bars, last 14 days (336 buckets) — pinpoints the hour of a downtime
+    hourly = []
+    hour0 = now.replace(minute=0, second=0, microsecond=0)
+    for i in range(14 * 24 - 1, -1, -1):
+        h = hour0 - timedelta(hours=i)
+        key = h.strftime("%Y-%m-%dT%H")
+        rows = [c for c in checks if c["t"].startswith(key)]
+        hms = [c["ms"] for c in rows if c["up"] and c.get("ms") is not None]
+        hourly.append({
+            "hour": h.strftime("%Y-%m-%dT%H:00:00Z"),
             "checks": len(rows),
+            "up": sum(1 for r in rows if r["up"]),
             "uptime": pct(rows),
-            "avg_ms": round(sum(dms) / len(dms)) if dms else None,
+            "avg_ms": round(sum(hms) / len(hms)) if hms else None,
         })
 
     # incidents: consecutive down runs (most recent 20)
@@ -125,7 +128,7 @@ def build_status(checks, now):
         },
         "uptime": {"24h": pct(window(1)), "7d": pct(window(7)), "30d": pct(window(30)), "90d": pct(window(90))},
         "latency": {"avg_ms_24h": avg_ms},
-        "daily": daily,
+        "hourly": hourly,
         "recent": checks[-60:],
         "incidents": incidents,
         "total_checks": len(checks),
