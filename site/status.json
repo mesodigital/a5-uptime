@@ -4,13 +4,13 @@
     "url": "https://wasap.sharemytext.my.id/",
     "interval_minutes": 10
   },
-  "generated_at": "2026-11-29T17:50:59Z",
+  "generated_at": "2026-11-29T18:23:51Z",
   "current": {
     "status": "up",
     "since": "2026-11-29T16:38:14Z",
-    "last_check": "2026-11-29T17:50:59Z",
+    "last_check": "2026-11-29T18:23:51Z",
     "last_code": 200,
-    "last_ms": 1437
+    "last_ms": 1549
   },
   "uptime": {
     "24h": 100.0,
@@ -19,16 +19,9 @@
     "90d": 100.0
   },
   "latency": {
-    "avg_ms_24h": 1338
+    "avg_ms_24h": 1380
   },
   "hourly": [
-    {
-      "hour": "2026-11-15T18:00:00Z",
-      "checks": 0,
-      "up": 0,
-      "uptime": null,
-      "avg_ms": null
-    },
     {
       "hour": "2026-11-15T19:00:00Z",
       "checks": 0,
@@ -2373,6 +2366,13 @@
       "up": 2,
       "uptime": 100.0,
       "avg_ms": 1232
+    },
+    {
+      "hour": "2026-11-29T18:00:00Z",
+      "checks": 1,
+      "up": 1,
+      "uptime": 100.0,
+      "avg_ms": 1549
     }
   ],
   "recent": [
@@ -2399,8 +2399,14 @@
       "up": true,
       "code": 200,
       "ms": 1437
+    },
+    {
+      "t": "2026-11-29T18:23:51Z",
+      "up": true,
+      "code": 200,
+      "ms": 1549
     }
   ],
   "incidents": [],
-  "total_checks": 4
+  "total_checks": 5
 }
