@@ -4,8 +4,8 @@ A lightweight, free, static status page for A5 infrastructure, inspired by Uptim
 
 - **Status page:** https://uptime.samuderapas.ai.id
 - **Monitored endpoints:** WhatsApp Gateway (`https://wasap.sharemytext.my.id/`) and AI Server (`https://ai.sharemytext.my.id/`). HTTP GET, 20-second timeout, HTTP 2xx/3xx is operational.
-- **Schedule:** every 10 minutes via GitHub Actions (actual execution may be delayed).
-- **Architecture:** `.github/workflows/monitor.yml` runs `scripts/check.py`, retains 100 days of checks in `data/<service-id>.jsonl`, generates `site/status.json`, and deploys `site/` to GitHub Pages.
+- **Schedule:** every 10 minutes via Cloudflare Workers Cron Triggers (`*/10 * * * *`).
+- **Architecture:** Cloudflare Worker `a5-uptime` probes the services and retains 100 days of history in D1 `a5-uptime`. The dashboard reads https://uptime-api.samuderapas.ai.id/status.json every minute. GitHub Actions deploys `site/` to GitHub Pages on changes to the site or workflow, or on manual dispatch. Legacy JSONL files, Python checker, and static status snapshot are retained for archival/fallback purposes; they are no longer updated automatically.
 - **DNS:** `uptime.samuderapas.ai.id` CNAME to `mesodigital.github.io` (Cloudflare DNS-only), with `site/CNAME` for the custom domain.
 
 ## Uptime history
@@ -24,6 +24,6 @@ The dashboard also shows current status, uptime summaries, latency and recent in
 
 ## Adding services
 
-Edit `config.json` and add a service with a unique `id`, `name`, `url`, and `timeout`. The dashboard generates cards automatically. Checks run concurrently (up to eight workers). The first run copies the retained WhatsApp history from `data/checks.jsonl` into `data/whatsapp.jsonl`; the legacy file is left intact. New services have no historical observations until checked. The schedule is controlled by the workflow cron; keep it consistent with `interval_minutes` in the configuration.
+Update the service list in the deployed Cloudflare Worker with a unique `id`, `name`, `url`, and timeout. Redeploy the Worker while preserving its D1 binding and Cron Trigger. The dashboard generates cards automatically from the API response. New services have no historical observations until checked. The repository's `config.json` is legacy configuration and does not control the deployed Worker.
 
 The shared range selector updates all service cards. Cards can be collapsed independently, and tapped bars retain their selected time across refreshes while it remains in the displayed range.
