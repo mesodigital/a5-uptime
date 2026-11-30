@@ -74,6 +74,7 @@ function render(){
  if(!latest)return;
  document.querySelectorAll('#ranges button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===selected)));
  const services=latest.services||[{...latest,service:{...latest.service,id:'whatsapp',name:'WhatsApp Gateway'}}];
+ for(const s of services){if(s.current?.last_check && Date.now()-Date.parse(s.current.last_check)>20*60000)s.current={...s.current,status:'unknown'};}
  const up=services.filter(s=>s.current?.status==='up').length,down=services.filter(s=>s.current?.status==='down').length,total=services.length;
  byId('total').textContent=total;byId('up').textContent=up;byId('down').textContent=down;
  byId('dot').className='dot '+(total&&up===total?'up':total&&down===total?'down':down?'partial':'');
@@ -87,7 +88,7 @@ function render(){
   const id=svc.service.id;active.add(id);
   const card=cards.get(id)||createCard(id),q=sel=>card.querySelector(sel),cur=svc.current||{};
   q('.name').textContent=svc.service.name;q('.domain').textContent=svc.service.url;
-  const state=cur.status==='up'?'Operational':cur.status==='down'?'Down':'Unknown';
+  const state=cur.status==='up'?'Operational':cur.status==='down'?'Down':'Unknown / stale';
   q('.dot').className='dot '+(cur.status==='up'?'up':cur.status==='down'?'down':'');
   q('.state').textContent=state;q('.state').style.color=cur.status==='up'?'var(--green)':cur.status==='down'?'var(--red)':'var(--muted)';
   q('.checked').textContent=cur.last_check?'Last checked '+fmtDT.format(new Date(cur.last_check))+' UTC+7'+(cur.last_code!=null?' · HTTP '+cur.last_code:''):'No checks yet';
@@ -134,7 +135,7 @@ function render(){
  byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · Cloudflare Workers + D1';
 }
 async function load(){
- try{const r=await fetch('https://a5-uptime.ghostdsgn404.workers.dev/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services)||!data.services.length)throw Error('Invalid API data');latest=data;render();}
+ try{const r=await fetch('https://uptime-api.samuderapas.ai.id/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services)||!data.services.length)throw Error('Invalid API data');latest=data;render();}
  catch(e){if(!latest){try{const r=await fetch('status.json',{cache:'no-store'});if(r.ok){latest=await r.json();render();}}catch{}}byId('statusSub').textContent='Live monitoring API unavailable · showing last available data.';if(!latest)byId('statusText').textContent='Waiting for monitoring data…';}
 }
 load();setInterval(load,60000);
