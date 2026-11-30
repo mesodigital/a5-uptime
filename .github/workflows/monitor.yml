@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - '.github/workflows/monitor.yml'
+      - 'site/index.html'
 
 permissions:
   contents: write
