@@ -45,7 +45,7 @@ svg.chart{width:100%;height:90px;display:block}
 </head>
 <body>
 <div class="wrap">
-<h1>A5 Status</h1><p class="sub">Infrastructure monitoring · GitHub Actions &amp; Pages</p>
+<h1>A5 Status</h1><p class="sub">Infrastructure monitoring · Cloudflare Workers &amp; D1</p>
 <div class="banner"><span class="dot" id="dot"></span><div><div class="big" id="statusText">Loading…</div><div class="small" id="statusSub"></div></div></div>
 <div class="tiles"><div class="tile"><div class="k">Services</div><div class="v" id="total">—</div></div><div class="tile"><div class="k">Operational</div><div class="v" id="up">—</div></div><div class="tile"><div class="k">Down</div><div class="v" id="down">—</div></div></div>
 <div class="historyHead"><h2>Service Status</h2><div id="ranges" role="group" aria-label="History range"><button type="button" data-range="1D" aria-pressed="false">1D</button><button type="button" data-range="7D" aria-pressed="true">7D</button><button type="button" data-range="14D" aria-pressed="false">14D</button><button type="button" data-range="1M" aria-pressed="false">1M</button><button type="button" data-range="3M" aria-pressed="false">3M</button></div></div>
@@ -131,11 +131,11 @@ function render(){
  for(const inc of incidents.slice(0,20)){
   const row=node('div','inc');row.append(node('span','badge '+(inc.end?'down':'ongoing'),inc.end?'RESOLVED':'ONGOING'),node('strong','',' '+inc.name),node('div','d',fmtDT.format(new Date(inc.start))+' UTC+7 → '+(inc.end?fmtDT.format(new Date(inc.end))+' UTC+7':'now')),node('div','d','Duration '+dur(inc.duration_s*1000)+(inc.last_code?' · last HTTP '+inc.last_code:'')));box.append(row);
  }
- byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · GitHub Actions + Pages';
+ byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · Cloudflare Workers + D1';
 }
 async function load(){
- try{const r=await fetch('status.json?x='+Date.now());if(!r.ok)throw Error('Fetch failed');latest=await r.json();render();}
- catch(e){byId('statusSub').textContent='Unable to refresh monitoring data. Please try again later.';if(!latest)byId('statusText').textContent='Waiting for monitoring data…';}
+ try{const r=await fetch('https://a5-uptime.ghostdsgn404.workers.dev/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services)||!data.services.length)throw Error('Invalid API data');latest=data;render();}
+ catch(e){if(!latest){try{const r=await fetch('status.json',{cache:'no-store'});if(r.ok){latest=await r.json();render();}}catch{}}byId('statusSub').textContent='Live monitoring API unavailable · showing last available data.';if(!latest)byId('statusText').textContent='Waiting for monitoring data…';}
 }
 load();setInterval(load,60000);
 </script></body></html>
