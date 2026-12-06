@@ -86,7 +86,7 @@ function render(){
  const up=services.filter(s=>s.current?.status==='up').length,down=services.filter(s=>s.current?.status==='down').length,total=services.length;
  byId('total').textContent=total;byId('up').textContent=up;byId('down').textContent=down;
  byId('dot').className='dot '+(total&&up===total?'up':total&&down===total?'down':down?'partial':'');
- byId('statusText').textContent=total&&up===total?'All Systems Operational':total&&down===total?'Major System Outage':down?'Partial System Outage':'Awaiting Monitoring Data';
+ byId('statusText').textContent=!total?'No services configured':total&&up===total?'All Systems Operational':total&&down===total?'Major System Outage':down?'Partial System Outage':'Awaiting Monitoring Data';
  byId('statusSub').textContent=up+' of '+total+' services operational · '+down+' down · '+(total-up-down)+' unknown';
  const [count,minutes,label]=ranges[selected],step=minutes*60000,end=Date.parse(latest.generated_at),start=end-count*step;
  if(!Number.isFinite(end))return;
@@ -167,7 +167,7 @@ function renderIncidents(services,focusLabel){
  }
 }
 async function load(){
- try{const r=await fetch('https://uptime-api.samuderapas.ai.id/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services)||!data.services.length)throw Error('Invalid API data');latest=data;render();}
+ try{const r=await fetch('https://uptime-api.samuderapas.ai.id/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services))throw Error('Invalid API data');latest=data;render();}
  catch(e){if(!latest){try{const r=await fetch('status.json',{cache:'no-store'});if(r.ok){latest=await r.json();render();}}catch{}}byId('statusSub').textContent='Live monitoring API unavailable · showing last available data.';if(!latest)byId('statusText').textContent='Waiting for monitoring data…';}
 }
 load();setInterval(load,60000);
