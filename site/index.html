@@ -34,6 +34,13 @@ svg.chart{width:100%;height:90px;display:block}
 .inc{border-top:1px solid var(--border);padding:10px 0;font-size:14px}
 .inc:first-of-type{border-top:none}
 .inc .d{color:var(--muted);font-size:12px}
+.inc-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.inc-pagination button{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:6px 10px;min-width:32px;font:inherit;font-size:12px;cursor:pointer}
+.inc-pagination button:hover:not(:disabled){color:var(--text);background:var(--grey)}
+.inc-pagination button[aria-current=page]{color:var(--text);background:var(--grey);font-weight:700;border-color:var(--muted)}
+.inc-pagination button:disabled{opacity:.4;cursor:default}
+.inc-pagination button:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}
+.inc-count{color:var(--muted);font-size:12px;text-align:center;margin:12px 0 0}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
 .badge.down{background:rgba(248,81,73,.15);color:var(--red)}
 .badge.ongoing{background:rgba(210,153,34,.15);color:var(--amber)}
@@ -60,7 +67,8 @@ function dur(ms){const s=Math.round(ms/1000);if(s<60)return s+' sec';const m=Mat
 function pct(v){return v==null?'—':v.toFixed(2)+'%';}
 function colorFor(u){if(u==null)return 'var(--grey)';if(u===100)return 'var(--green)';if(u>0)return 'var(--amber)';return 'var(--red)';}
 const ranges={'1D':[144,10,'10-minute intervals'],'7D':[168,60,'Hourly intervals'],'14D':[14,1440,'Daily intervals'],'1M':[30,1440,'Daily intervals'],'3M':[90,1440,'Daily intervals']};
-let selected='7D',latest=null;
+let selected='7D',latest=null,incidentPage=1;
+const INCIDENTS_PER_PAGE=5;
 const cards=new Map(),picked=new Map();
 const byId=id=>document.getElementById(id);
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -127,12 +135,36 @@ function render(){
   q('.legend').textContent=ups.length?'Red dots = failed checks · max '+max+' ms':'No successful latency data yet.';
  }
  for(const [id,card] of cards)if(!active.has(id)){card.remove();cards.delete(id);picked.delete(id);}
+ renderIncidents(services);
+ byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · Cloudflare Workers + D1';
+}
+function renderIncidents(services,focusLabel){
  const incidents=services.flatMap(s=>(s.incidents||[]).map(i=>({...i,name:s.service.name}))).sort((a,b)=>b.start.localeCompare(a.start));
- const box=byId('incidents');box.replaceChildren(node('p','sub',incidents.some(i=>!i.end)?'Active incidents reported.':'No active incidents.'));
- for(const inc of incidents.slice(0,20)){
+ const pages=Math.max(1,Math.ceil(incidents.length/INCIDENTS_PER_PAGE));
+ incidentPage=Math.max(1,Math.min(incidentPage,pages));
+ const start=(incidentPage-1)*INCIDENTS_PER_PAGE;
+ const box=byId('incidents');
+ const focused=box.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+ box.replaceChildren(node('p','sub',incidents.some(i=>!i.end)?'Active incidents reported.':'No active incidents.'));
+ for(const inc of incidents.slice(start,start+INCIDENTS_PER_PAGE)){
   const row=node('div','inc');row.append(node('span','badge '+(inc.end?'down':'ongoing'),inc.end?'RESOLVED':'ONGOING'),node('strong','',' '+inc.name),node('div','d',fmtDT.format(new Date(inc.start))+' UTC+7 → '+(inc.end?fmtDT.format(new Date(inc.end))+' UTC+7':'now')),node('div','d','Duration '+dur(inc.duration_s*1000)+(inc.last_code?' · last HTTP '+inc.last_code:'')));box.append(row);
  }
- byId('foot').textContent='Data updated '+fmtDT.format(new Date(end))+' UTC+7 · '+services.reduce((n,s)=>n+(s.total_checks||0),0)+' checks · '+(latest.interval_minutes||10)+'-minute interval · Cloudflare Workers + D1';
+ if(!incidents.length){box.append(node('p','inc-count','No recorded incidents.'));return;}
+ box.append(node('p','inc-count','Showing '+(start+1)+'–'+Math.min(start+INCIDENTS_PER_PAGE,incidents.length)+' of '+incidents.length+' recent incidents'));
+ if(pages>1){
+  const nav=node('nav','inc-pagination');nav.setAttribute('aria-label','Incident pages');
+  const add=(label,page,aria,disabled=false)=>{
+   const b=node('button','',label);b.type='button';b.disabled=disabled;b.setAttribute('aria-label',aria);
+   if(/^Page /.test(aria)&&page===incidentPage)b.setAttribute('aria-current','page');
+   b.addEventListener('click',()=>{incidentPage=page;renderIncidents(services,aria);});nav.append(b);
+  };
+  add('Prev',incidentPage-1,'Previous page',incidentPage===1);
+  for(let p=1;p<=pages;p++)add(String(p),p,'Page '+p);
+  add('Next',incidentPage+1,'Next page',incidentPage===pages);
+  box.append(nav);
+  const target=focusLabel||focused;
+  if(target){const buttons=[...nav.querySelectorAll('button')];const b=buttons.find(b=>b.getAttribute('aria-label')===target&&!b.disabled)||buttons.find(b=>b.getAttribute('aria-current')==='page');b?.focus({preventScroll:true});}
+ }
 }
 async function load(){
  try{const r=await fetch('https://uptime-api.samuderapas.ai.id/status.json',{cache:'no-store'});if(!r.ok)throw Error('Fetch failed');const data=await r.json();if(!Array.isArray(data.services)||!data.services.length)throw Error('Invalid API data');latest=data;render();}
