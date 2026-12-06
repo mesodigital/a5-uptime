@@ -17,9 +17,9 @@ function validateConfig(input) {
   return {interval_minutes:INTERVAL,retention_days:RETENTION,services};
 }
 async function readConfig(env) {
-  const row = await env.DB.prepare('SELECT config_json,synced_at FROM monitor_config WHERE id=1').first();
+  const row = await env.DB.prepare('SELECT config_json,synced_at,checked_at FROM monitor_config WHERE id=1').first();
   if (!row) throw Error('Missing last known good configuration');
-  return {config:validateConfig(JSON.parse(row.config_json)),synced_at:row.synced_at};
+  return {config:validateConfig(JSON.parse(row.config_json)),synced_at:row.synced_at,checked_at:row.checked_at};
 }
 async function syncConfig(env) {
   try {
@@ -48,6 +48,7 @@ async function check(env) {
   };
   for(let i=0;i<config.services.length;i+=5) await env.DB.batch(await Promise.all(config.services.slice(i,i+5).map(probes)));
   await env.DB.prepare('DELETE FROM checks WHERE t < ?').bind(iso(Date.now()-RETENTION*DAY)).run();
+  await env.DB.prepare('UPDATE monitor_config SET checked_at=? WHERE id=1').bind(iso(Date.now())).run();
 }
 function serviceStatus(s,results,now) {
   const r=results.map(x=>({...x,up:!!x.up}));
@@ -62,17 +63,22 @@ function serviceStatus(s,results,now) {
 }
 export default {
   async scheduled(c,env){await check(env);},
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     const url=new URL(req.url);
     if(url.pathname!='/status.json')return new Response('Not found',{status:404});
     if(req.method!=='GET')return new Response('Method not allowed',{status:405});
     const headers={'Access-Control-Allow-Origin':'https://uptime.samuderapas.ai.id','Cache-Control':'no-store'};
-    const {config,synced_at}=await readConfig(env);
+    const {config,synced_at,checked_at}=await readConfig(env);
+    const cacheKey=new Request(url.origin+'/status.json?version='+encodeURIComponent((synced_at||'bootstrap')+'_'+(checked_at||'pending')));
+    const cache=globalThis.caches?.default;
+    if(cache){const hit=await cache.match(cacheKey);if(hit)return new Response(hit.body,{headers:{...headers,'Content-Type':'application/json'}});}
     const now=Date.now();
     const out=await Promise.all(config.services.map(async s=>{
       const {results}=await env.DB.prepare('SELECT service,t,up,code,ms,err FROM checks WHERE service=? AND t>=? ORDER BY t').bind(s.id,iso(now-RETENTION*DAY)).all();
       return serviceStatus(s,results,now);
     }));
-    return Response.json({generated_at:iso(now),interval_minutes:INTERVAL,config_synced_at:synced_at,services:out},{headers});
+    const response=Response.json({generated_at:iso(now),interval_minutes:INTERVAL,config_synced_at:synced_at,services:out},{headers});
+    if(cache&&ctx){const copy=response.clone();ctx.waitUntil(cache.put(cacheKey,new Response(copy.body,{headers:{'Content-Type':'application/json','Cache-Control':'public, max-age=600'}})).catch(e=>console.warn('Cache write failed',String(e))));}
+    return response;
   }
 };
