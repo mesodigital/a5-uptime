@@ -1,0 +1,78 @@
+const CONFIG_URL = 'https://raw.githubusercontent.com/mesodigital/a5-uptime/main/config.json';
+const INTERVAL = 10, RETENTION = 100, MAX_SERVICES = 10, DAY = 86400000;
+const iso = n => new Date(n).toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+function validateConfig(input) {
+  if (!input || input.interval_minutes !== INTERVAL || input.retention_days !== RETENTION || !Array.isArray(input.services) || input.services.length > MAX_SERVICES) throw Error('Invalid config: interval=10, retention=100, at most 10 services');
+  const ids = new Set();
+  const services = input.services.map(s => {
+    if (!s || typeof s.id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(s.id) || ids.has(s.id)) throw Error('Invalid or duplicate service id');
+    if (typeof s.name !== 'string' || !s.name.trim() || s.name.length > 120 || typeof s.url !== 'string' || s.url.length > 2048) throw Error('Invalid name or URL');
+    const url = new URL(s.url);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hash) throw Error('Invalid HTTP(S) URL');
+    if (!Number.isInteger(s.timeout) || s.timeout < 1 || s.timeout > 30) throw Error('Invalid timeout: 1–30 seconds');
+    ids.add(s.id);
+    return {id:s.id,name:s.name.trim(),url:url.href,timeout:s.timeout};
+  });
+  return {interval_minutes:INTERVAL,retention_days:RETENTION,services};
+}
+async function readConfig(env) {
+  const row = await env.DB.prepare('SELECT config_json,synced_at FROM monitor_config WHERE id=1').first();
+  if (!row) throw Error('Missing last known good configuration');
+  return {config:validateConfig(JSON.parse(row.config_json)),synced_at:row.synced_at};
+}
+async function syncConfig(env) {
+  try {
+    const res = await fetch(CONFIG_URL+'?sync='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000),headers:{Accept:'application/json'}});
+    if (!res.ok) throw Error('GitHub HTTP '+res.status);
+    const body = await res.text();
+    if (body.length > 65536) throw Error('Configuration too large');
+    const config = validateConfig(JSON.parse(body));
+    const synced_at=iso(Date.now());
+    await env.DB.prepare('INSERT INTO monitor_config(id,config_json,synced_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET config_json=excluded.config_json,synced_at=excluded.synced_at').bind(JSON.stringify(config),synced_at).run();
+    return {config,synced_at};
+  } catch(e) {
+    console.warn('Config sync failed; using last known good config',String(e));
+    return readConfig(env);
+  }
+}
+async function check(env) {
+  const {config} = await syncConfig(env);
+  const probes = async s => {
+    const start=Date.now();let code=0,err=null;
+    try {
+      const r=await fetch(s.url,{signal:AbortSignal.timeout(s.timeout*1000),redirect:'follow',cache:'no-store'});
+      code=r.status;await r.body?.cancel();
+    } catch(e){err=String(e).slice(0,200);}
+    return env.DB.prepare('INSERT OR IGNORE INTO checks(service,t,up,code,ms,err) VALUES(?,?,?,?,?,?)').bind(s.id,iso(Date.now()),code>=200&&code<400?1:0,code,Date.now()-start,err);
+  };
+  for(let i=0;i<config.services.length;i+=5) await env.DB.batch(await Promise.all(config.services.slice(i,i+5).map(probes)));
+  await env.DB.prepare('DELETE FROM checks WHERE t < ?').bind(iso(Date.now()-RETENTION*DAY)).run();
+}
+function serviceStatus(s,results,now) {
+  const r=results.map(x=>({...x,up:!!x.up}));
+  const last=r.at(-1);let since=last?.t;
+  for(let i=r.length-2;i>=0&&r[i].up===last.up;i--)since=r[i].t;
+  let incidents=[],cur=null;
+  for(const x of r){if(!x.up){if(!cur)cur={start:x.t,end:null,last_code:x.code};cur.last_code=x.code;}else if(cur){cur.end=x.t;incidents.push(cur);cur=null;}}
+  if(cur)incidents.push(cur);
+  for(const i of incidents)i.duration_s=Math.floor(((i.end?Date.parse(i.end):now)-Date.parse(i.start))/1000);
+  const pct=a=>a.length?Math.round(10000*a.filter(x=>x.up).length/a.length)/100:null;
+  return {service:{...s,interval_minutes:INTERVAL},generated_at:iso(now),current:{status:last?(last.up?'up':'down'):'unknown',since,last_check:last?.t,last_code:last?.code,last_ms:last?.ms},history:r.filter(x=>Date.parse(x.t)>=now-90*DAY),recent:r.slice(-60),incidents:incidents.slice(-20).reverse(),total_checks:r.length,uptime:Object.fromEntries([['24h',1],['7d',7],['30d',30],['90d',90]].map(([k,d])=>[k,pct(r.filter(x=>Date.parse(x.t)>=now-d*DAY))]))};
+}
+export default {
+  async scheduled(c,env){await check(env);},
+  async fetch(req,env){
+    const url=new URL(req.url);
+    if(url.pathname!='/status.json')return new Response('Not found',{status:404});
+    if(req.method!=='GET')return new Response('Method not allowed',{status:405});
+    const headers={'Access-Control-Allow-Origin':'https://uptime.samuderapas.ai.id','Cache-Control':'no-store'};
+    const {config,synced_at}=await readConfig(env);
+    const now=Date.now();
+    const out=await Promise.all(config.services.map(async s=>{
+      const {results}=await env.DB.prepare('SELECT service,t,up,code,ms,err FROM checks WHERE service=? AND t>=? ORDER BY t').bind(s.id,iso(now-RETENTION*DAY)).all();
+      return serviceStatus(s,results,now);
+    }));
+    return Response.json({generated_at:iso(now),interval_minutes:INTERVAL,config_synced_at:synced_at,services:out},{headers});
+  }
+};
