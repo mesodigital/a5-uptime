@@ -3,7 +3,7 @@
 A lightweight, free, static status page for A5 infrastructure, inspired by Uptime Kuma.
 
 - **Status page:** https://uptime.samuderapas.ai.id
-- **Monitored endpoints:** WhatsApp Gateway (`https://wasap.sharemytext.my.id/`) and AI Server (`https://ai.sharemytext.my.id/`). HTTP GET, 20-second timeout, HTTP 2xx/3xx is operational.
+- **Monitored endpoints:** HTTP GET, 20-second timeout, HTTP 2xx/3xx is operational.
 - **Schedule:** every 10 minutes via Cloudflare Workers Cron Triggers (`*/10 * * * *`).
 - **Architecture:** Cloudflare Worker `a5-uptime` probes the services and retains 100 days of history in D1 `a5-uptime`. The dashboard reads https://uptime-api.samuderapas.ai.id/status.json every minute. GitHub Actions deploys `site/` to GitHub Pages on changes to the site or workflow, or on manual dispatch. Legacy JSONL files, Python checker, and static status snapshot are retained for archival/fallback purposes; they are no longer updated automatically.
 - **DNS:** `uptime.samuderapas.ai.id` CNAME to `mesodigital.github.io` (Cloudflare DNS-only), with `site/CNAME` for the custom domain.
