@@ -7,12 +7,6 @@
       "name": "WhatsApp Gateway",
       "url": "https://wasap.sharemytext.my.id/",
       "timeout": 20
-    },
-    {
-      "id": "ai",
-      "name": "AI Server",
-      "url": "https://ai.sharemytext.my.id/",
-      "timeout": 20
     }
   ]
 }
