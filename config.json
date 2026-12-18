@@ -1,9 +1,10 @@
+
 {
   "interval_minutes": 10,
   "retention_days": 100,
   "services": [
     {
-      "id": "whatsapp-a5",
+      "id": "whatsapp",
       "name": "WhatsApp Gateway A5",
       "url": "https://wasap.sharemytext.my.id/",
       "timeout": 20
@@ -11,7 +12,7 @@
     {
       "id": "whatsapp-sp",
       "name": "WhatsApp Gateway SP",
-      "url": "https://wa.samuderapas.ai.id/",
+      "url": "https://wa.samuderapas.ai.id/server/ok",
       "timeout": 20
     }
   ]
