@@ -12,7 +12,7 @@ function validateConfig(input) {
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hash) throw Error('Invalid HTTP(S) URL');
     if (!Number.isInteger(s.timeout) || s.timeout < 1 || s.timeout > 30) throw Error('Invalid timeout: 1–30 seconds');
     ids.add(s.id);
-    return {id:s.id,name:s.name.trim(),url:url.href,timeout:s.timeout};
+    return {id:s.id,name:s.name.trim(),url:url.href,timeout:s.timeout,...(s.notify===false?{notify:false}:{})};
   });
   return {interval_minutes:INTERVAL,retention_days:RETENTION,services};
 }
@@ -49,7 +49,63 @@ async function check(env) {
   for(let i=0;i<config.services.length;i+=5) await env.DB.batch(await Promise.all(config.services.slice(i,i+5).map(probes)));
   await env.DB.prepare('DELETE FROM checks WHERE t < ?').bind(iso(Date.now()-RETENTION*DAY)).run();
   await env.DB.prepare('UPDATE monitor_config SET checked_at=? WHERE id=1').bind(iso(Date.now())).run();
+  try{await notify(env,config.services);}catch{console.warn('Telegram delivery pending; retry next run');}
 }
+async function telegram(env,method,params){
+  const r=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(params)
+  });
+  const data=await r.json();
+  if(!r.ok||!data.ok)throw Error('Telegram '+r.status);
+  return data.result;
+}
+
+function alertText(s,row,since){
+  const when=new Date(Date.parse(row.t)+7*3600000).toISOString();
+  const date=when.slice(0,10).split('-').reverse().join('/')+' '+when.slice(11,16)+' WIB';
+  const status=row.code?'HTTP '+row.code:'Koneksi gagal atau timeout';
+  const duration=Math.max(0,Math.round((Date.parse(row.t)-Date.parse(since))/60000));
+  return [row.up?'🟢 PULIH · '+s.name:'🔴 DOWN · '+s.name,
+    status+' · '+date,...(row.up?['Durasi terpantau: '+duration+' menit']:[]),
+    'https://uptime.samuderapas.ai.id'].join('\n');
+}
+
+// Persist transitions and the cursor together. Replay missed checks after a failed sync.
+async function collectAlerts(env,s){
+  const db=env.DB;
+  let state=await db.prepare('SELECT * FROM tg_state WHERE service=?').bind(s.id).first();
+  const {results}=state?
+    await db.prepare('SELECT t,up,code FROM checks WHERE service=? AND t>? ORDER BY t LIMIT 100').bind(s.id,state.t).all():
+    await db.prepare('SELECT t,up,code FROM checks WHERE service=? ORDER BY t DESC LIMIT 1').bind(s.id).all();
+  if(!results.length)return;
+  const writes=[];
+  for(const row of results){
+    if(state && state.up!==row.up && s.notify!==false)
+      writes.push(db.prepare('INSERT OR IGNORE INTO tg_pending(service,t,body) VALUES(?,?,?)').bind(s.id,row.t,alertText(s,row,state.since)));
+    state={t:row.t,up:row.up,since:state?.up===row.up?state.since:row.t};
+  }
+  writes.push(db.prepare('INSERT INTO tg_state(service,t,up,since) VALUES(?,?,?,?) ON CONFLICT(service) DO UPDATE SET t=excluded.t,up=excluded.up,since=excluded.since WHERE excluded.t>tg_state.t').bind(s.id,state.t,state.up,state.since));
+  await db.batch(writes);
+}
+
+async function notify(env,services){
+  if(!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_CHAT_ID)return;
+  for(const s of services)await collectAlerts(env,s);
+  const db=env.DB;
+  const {results}=await db.prepare('SELECT * FROM tg_pending ORDER BY t,service LIMIT 10').all();
+  for(const row of results){
+    const key=[row.service,row.t];
+    const remove=()=>db.prepare('DELETE FROM tg_pending WHERE service=? AND t=?').bind(...key).run();
+    if(!services.some(s=>s.id===row.service&&s.notify!==false)){await remove();continue;}
+    const claim=await db.prepare('UPDATE tg_pending SET lease=? WHERE service=? AND t=? AND lease<?').bind(Date.now()+60000,...key,Date.now()).run();
+    if(!claim.meta.changes)break;
+    await telegram(env,'sendMessage',{chat_id:env.TELEGRAM_CHAT_ID,text:row.body,link_preview_options:{is_disabled:true}});
+    await remove();
+    if(results.length>1)await new Promise(resolve=>setTimeout(resolve,1100));
+  }
+}
+
 function serviceStatus(s,results,now) {
   const r=results.map(x=>({...x,up:!!x.up}));
   const last=r.at(-1);let since=last?.t;
