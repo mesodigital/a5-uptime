@@ -53,7 +53,7 @@ async function check(env) {
 }
 async function telegram(env,method,params){
   const r=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+    method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
     headers:{'Content-Type':'application/json'},body:JSON.stringify(params)
   });
   const data=await r.json();
